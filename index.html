@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>I AM BASIC — drop 001</title>
+  <meta name="description" content="Basic, done right. Flattering denim. Built-in support. Drop-based essentials." />
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --fg:#0b0b0b;
+      --muted:rgba(11,11,11,.62);
+      --hair:rgba(11,11,11,.14);
+      --soft:rgba(11,11,11,.06);
+      --max:1160px;
+      --r:22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--fg);
+      font-family:var(--sans);
+      -webkit-font-smoothing:antialiased;
+      letter-spacing:.2px;
+    }
+
+    /* Subtle fashion-site grid + grain */
+    .bg-grid{
+      position:fixed; inset:0; z-index:-2; pointer-events:none;
+      background:
+        linear-gradient(to right, rgba(11,11,11,.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(11,11,11,.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+      opacity:.35;
+      mask-image: radial-gradient(circle at 20% 10%, black 0%, transparent 65%);
+    }
+    .grain{
+      position:fixed; inset:-40%; z-index:-1; pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+      transform: rotate(6deg);
+      opacity:.35;
+      mix-blend-mode:multiply;
+    }
+
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:var(--max); margin:0 auto; padding:22px 18px}
+
+    /* Top bar */
+    .topbar{
+      position:sticky; top:0; z-index:30;
+      border-bottom:1px solid var(--hair);
+      background:rgba(255,255,255,.68);
+      backdrop-filter: blur(10px) saturate(160%);
+    }
+    .topbar .inner{
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      padding:14px 18px;
+      max-width:var(--max); margin:0 auto;
+    }
+
+    .wordmark{
+      display:flex; align-items:baseline; gap:10px;
+      text-transform:uppercase;
+      font-weight:950;
+      letter-spacing:2px;
+      line-height:1;
+    }
+    .wordmark small{
+      font-family:var(--mono);
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:3px;
+      opacity:.6;
+    }
+
+    .nav{
+      display:flex; gap:16px; align-items:center;
+      font-weight:750;
+    }
+    .nav a{opacity:.75}
+    .nav a:hover{opacity:1}
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:11px 14px; border-radius:999px;
+      border:1px solid var(--hair);
+      background:transparent;
+      font-weight:850;
+      letter-spacing:.6px;
+      cursor:pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(11,11,11,.03)}
+    .btn.primary{
+      border-color:var(--fg);
+      background:var(--fg);
+      color:var(--bg);
+    }
+    .btn.primary:hover{background:#000}
+
+    /* Hero editorial split */
+    .hero{
+      padding:28px 0 18px;
+      border-bottom:1px solid var(--hair);
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+      align-items:stretch;
+    }
+    .hero-left{
+      border:1px solid var(--hair);
+      border-radius:var(--r);
+      overflow:hidden;
+      position:relative;
+      background: linear-gradient(180deg, rgba(11,11,11,.04), transparent 50%);
+      min-height:420px;
+    }
+    .hero-left .pad{padding:20px}
+    .kicker{
+      font-family:var(--mono);
+      font-weight:900;
+      letter-spacing:3.2px;
+      text-transform:uppercase;
+      font-size:12px;
+      opacity:.7;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .dot{width:9px;height:9px;background:var(--fg);border-radius:2px;display:inline-block}
+    .headline{
+      margin:12px 0 10px;
+      font-weight:1000;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      line-height:.93;
+      font-size: clamp(48px, 6vw, 84px);
+    }
+    .sub{
+      margin:0 0 16px;
+      max-width:60ch;
+      color:var(--muted);
+      font-weight:650;
+      line-height:1.55;
+      font-size:16.5px;
+    }
+    .actions{display:flex; gap:10px; flex-wrap:wrap}
+    .hero-left .meta{
+      position:absolute; inset:auto 0 0 0;
+      border-top:1px solid var(--hair);
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      background:rgba(255,255,255,.55);
+      backdrop-filter: blur(8px);
+    }
+    .hero-left .meta > div{
+      padding:14px 14px;
+      border-right:1px solid var(--hair);
+      min-height:64px;
+    }
+    .hero-left .meta > div:last-child{border-right:none}
+    .hero-left .meta .label{
+      font-family:var(--mono);
+      font-weight:900;
+      letter-spacing:2.6px;
+      text-transform:uppercase;
+      font-size:11px;
+      opacity:.65;
+      margin-bottom:6px;
+      display:block;
+    }
+    .hero-left .meta .value{
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:1.2px;
+      font-size:13px;
+    }
+
+    .hero-right{
+      display:grid;
+      grid-template-rows: 1fr auto;
+      gap:16px;
+    }
+    .poster{
+      border:1px solid var(--hair);
+      border-radius:var(--r);
+      overflow:hidden;
+      background:#fff;
+      position:relative;
+      min-height:250px;
+    }
+    .poster .frame{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      background: radial-gradient(circle at 30% 30%, rgba(11,11,11,.08), transparent 60%),
+                  radial-gradient(circle at 70% 60%, rgba(11,11,11,.06), transparent 60%);
+    }
+    .poster .big{
+      text-transform:uppercase;
+      font-weight:1000;
+      letter-spacing:3px;
+      font-size: clamp(28px, 3vw, 40px);
+      text-align:center;
+      line-height:1.05;
+      padding:22px;
+    }
+    .poster .tag{
+      position:absolute; inset:auto 14px 14px auto;
+      font-family:var(--mono);
+      font-weight:900;
+      font-size:11px;
+      letter-spacing:3px;
+      opacity:.7;
+      border:1px solid var(--hair);
+      border-radius:999px;
+      padding:8px 10px;
+      background:rgba(255,255,255,.75);
+      backdrop-filter: blur(6px);
+    }
+
+    .ticker{
+      border:1px solid var(--hair);
+      border-radius:var(--r);
+      overflow:hidden;
+      background:rgba(11,11,11,.02);
+    }
+    .ticker .row{
+      display:flex;
+      gap:28px;
+      white-space:nowrap;
+      will-change:transform;
+      animation: scroll 16s linear infinite;
+      padding:12px 0;
+      font-family:var(--mono);
+      font-weight:900;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      font-size:12px;
+      opacity:.82;
+    }
+    .ticker .row span{padding-left:18px; border-left:1px solid var(--hair)}
+    @keyframes scroll{
+      from{transform:translateX(0)}
+      to{transform:translateX(-50%)}
+    }
+
+    /* Sections */
+    .section{
+      padding:34px 0;
+      border-bottom:1px solid var(--hair);
+    }
+    .section h2{
+      margin:0 0 10px;
+      text-transform:uppercase;
+      letter-spacing:2px;
+      font-weight:1000;
+      font-size:20px;
+    }
+    .lead{margin:0 0 18px; color:var(--muted); font-weight:650; line-height:1.55; max-width:78ch}
+
+    /* Drop cards (unique hover reveal) */
+    .drop{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+    }
+    .item{
+      grid-column: span 4;
+      border:1px solid var(--hair);
+      border-radius:var(--r);
+      overflow:hidden;
+      background:#fff;
+      position:relative;
+      min-height:280px;
+      transition: transform .18s ease;
+    }
+    .item:hover{transform:translateY(-2px)}
+    .item .top{
+      padding:16px;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .code{
+      font-family:var(--mono);
+      font-weight:900;
+      letter-spacing:3px;
+      font-size:11px;
+      opacity:.7;
+    }
+    .price{
+      font-weight:950;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      font-size:12px;
+      opacity:.85;
+    }
+    .shape{
+      height:150px;
+      margin:0 16px 14px;
+      border-radius:18px;
+      border:1px solid var(--soft);
+      background:
+        linear-gradient(135deg, rgba(11,11,11,.09), rgba(11,11,11,.02)),
+        radial-gradient(circle at 25% 35%, rgba(11,11,11,.08), transparent 62%),
+        radial-gradient(circle at 75% 60%, rgba(11,11,11,.06), transparent 62%);
+      position:relative;
+      overflow:hidden;
+    }
+    .shape:after{
+      content:"";
+      position:absolute; inset:auto -30px -50px auto;
+      width:160px; height:160px;
+      border-radius:999px;
+      background:rgba(11,11,11,.08);
+      transform:rotate(20deg);
+    }
+    .item h3{
+      margin:0 16px 6px;
+      font-weight:1000;
+      text-transform:uppercase;
+      letter-spacing:1.4px;
+      font-size:15px;
+    }
+    .item p{
+      margin:0 16px 14px;
+      color:var(--muted);
+      font-weight:650;
+      line-height:1.5;
+      font-size:14px;
+    }
+
+    .reveal{
+      position:absolute; inset:auto 0 0 0;
+      transform:translateY(72%);
+      transition:transform .22s ease;
+      border-top:1px solid var(--hair);
+      background:rgba(255,255,255,.85);
+      backdrop-filter: blur(10px);
+      padding:14px 14px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .item:hover .reveal{transform:translateY(0)}
+    .pills{display:flex; gap:8px; flex-wrap:wrap}
+    .pill{
+      font-family:var(--mono);
+      font-weight:900;
+      letter-spacing:2.2px;
+      text-transform:uppercase;
+      font-size:10.5px;
+      padding:8px 10px;
+      border:1px solid var(--hair);
+      border-radius:999px;
+      background:rgba(11,11,11,.02);
+      opacity:.9;
+    }
+
+    /* Fit + About blocks */
+    .two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    .panel{
+      border:1px solid var(--hair);
+      border-radius:var(--r);
+      padding:18px;
+      background:rgba(11,11,11,.02);
+      position:relative;
+      overflow:hidden;
+    }
+    .panel:before{
+      content:"";
+      position:absolute; inset:-60px -80px auto auto;
+      width:220px; height:220px;
+      border-radius:999px;
+      background:rgba(11,11,11,.06);
+      transform:rotate(18deg);
+    }
+    .panel h3{
+      margin:0 0 8px;
+      text-transform:uppercase;
+      letter-spacing:1.6px;
+      font-weight:1000;
+      font-size:14px;
+      position:relative;
+    }
+    .panel p{
+      margin:0;
+      color:var(--muted);
+      font-weight:650;
+      line-height:1.55;
+      position:relative;
+    }
+
+    /* Waitlist */
+    .wait{
+      display:flex; gap:10px; flex-wrap:wrap;
+      border:1px solid var(--hair);
+      border-radius:999px;
+      padding:10px;
+      background:#fff;
+      max-width:680px;
+    }
+    .wait input{
+      flex:1; min-width:220px;
+      border:0; outline:0;
+      padding:10px 12px;
+      font-size:14px;
+      font-weight:700;
+      background:transparent;
+    }
+    .fine{
+      margin-top:10px;
+      color:var(--muted);
+      font-weight:650;
+      font-size:12.5px;
+      line-height:1.45;
+      max-width:70ch;
+    }
+
+    footer{
+      padding:22px 0 48px;
+      color:var(--muted);
+      font-weight:650;
+    }
+    .foot{
+      display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      align-items:center;
+    }
+    .foot .left{
+      display:flex; gap:12px; align-items:baseline; flex-wrap:wrap;
+    }
+    .foot .left strong{
+      color:var(--fg);
+      text-transform:uppercase;
+      letter-spacing:2px;
+      font-weight:1000;
+    }
+    .foot a{opacity:.8}
+    .foot a:hover{opacity:1}
+
+    @media (max-width: 900px){
+      .hero-grid{grid-template-columns:1fr}
+      .drop .item{grid-column: span 12}
+      .two{grid-template-columns:1fr}
+      .nav{display:none}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-grid"></div>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div class="inner">
+      <a class="wordmark" href="#top" aria-label="I AM BASIC">
+        <span>I AM BASIC</span>
+        <small>DROP 001</small>
+      </a>
+
+      <nav class="nav" aria-label="Site">
+        <a href="#drop">drop</a>
+        <a href="#fit">fit</a>
+        <a href="#about">about</a>
+        <a href="#waitlist">waitlist</a>
+      </nav>
+
+      <a class="btn primary" href="#waitlist">Join waitlist</a>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="pad">
+            <div class="kicker"><span class="dot"></span> BASIC IS A CHOICE</div>
+            <h1 class="headline">BASIC,<br/>BUT BETTER.</h1>
+            <p class="sub">
+              Essentials built like a uniform — flattering denim, clean tees, and built-in support tops that look
+              like regular tops. Minimal. Editorial. Wear-on-repeat.
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="#drop">View drop 001</a>
+              <a class="btn" href="#fit">See fit notes</a>
+            </div>
+          </div>
+
+          <div class="meta" aria-label="Drop details">
+            <div>
+              <span class="label">Release</span>
+              <div class="value">Early access</div>
+            </div>
+            <div>
+              <span class="label">Color story</span>
+              <div class="value">Black / White / Oat</div>
+            </div>
+            <div>
+              <span class="label">Signature</span>
+              <div class="value">Built-in support</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="poster">
+            <div class="frame">
+              <div class="big">
+                I AM BASIC<br/>
+                <span style="opacity:.65">—</span><br/>
+                DAILY UNIFORM
+              </div>
+            </div>
+            <div class="tag">NO EXTRA</div>
+          </div>
+
+          <div class="ticker" aria-label="Ticker">
+            <div class="row">
+              <span>BUILT-IN SUPPORT</span>
+              <span>FLATTERING DENIM</span>
+              <span>THICK FABRIC</span>
+              <span>NO SEE-THROUGH</span>
+              <span>BUILT-IN SUPPORT</span>
+              <span>FLATTERING DENIM</span>
+              <span>THICK FABRIC</span>
+              <span>NO SEE-THROUGH</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="drop" class="section">
+      <h2>Drop 001</h2>
+      <p class="lead">
+        Three pieces. One silhouette. The point is not more options — it’s the right ones.
+      </p>
+
+      <div class="drop">
+        <article class="item">
+          <div class="top">
+            <div class="code">001 / TEE</div>
+            <div class="price">€ —</div>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+          <h3>The Basic Tee</h3>
+          <p>Heavy cotton, clean neckline, slight waist definition. Expensive feel, zero effort.</p>
+
+          <div class="reveal">
+            <div class="pills">
+              <span class="pill">heavy cotton</span>
+              <span class="pill">holds shape</span>
+              <span class="pill">no cling</span>
+            </div>
+            <button class="btn" type="button" onclick="alert('Demo: connect Shopify later')">Notify</button>
+          </div>
+        </article>
+
+        <article class="item">
+          <div class="top">
+            <div class="code">001 / JEAN</div>
+            <div class="price">€ —</div>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+          <h3>The Basic Jean</h3>
+          <p>High rise + straight leg. Balanced proportions that flatter without trying.</p>
+
+          <div class="reveal">
+            <div class="pills">
+              <span class="pill">high rise</span>
+              <span class="pill">straight leg</span>
+              <span class="pill">2 inseams</span>
+            </div>
+            <button class="btn" type="button" onclick="alert('Demo: connect Shopify later')">Notify</button>
+          </div>
+        </article>
+
+        <article class="item">
+          <div class="top">
+            <div class="code">001 / BRA TOP</div>
+            <div class="price">€ —</div>
+          </div>
+          <div class="shape" aria-hidden="true"></div>
+          <h3>The Built-In Top</h3>
+          <p>Support that disappears. Smooth lines, internal shelf, optional removable cups.</p>
+
+          <div class="reveal">
+            <div class="pills">
+              <span class="pill">built-in</span>
+              <span class="pill">removable cups</span>
+              <span class="pill">no straps</span>
+            </div>
+            <button class="btn" type="button" onclick="alert('Demo: connect Shopify later')">Notify</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="fit" class="section">
+      <h2>Fit notes</h2>
+      <p class="lead">
+        “Flattering” is engineering: structure, stretch, and proportions tested across different bodies.
+      </p>
+
+      <div class="two">
+        <div class="panel">
+          <h3>Built-in support system</h3>
+          <p>Double-layer fabric + internal shelf bra. Designed to feel secure without looking like lingerie.</p>
+        </div>
+        <div class="panel">
+          <h3>Denim proportions</h3>
+          <p>Waist definition + straight leg balance. Enough stretch to move, enough structure to hold.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <h2>About</h2>
+      <p class="lead">
+        I AM BASIC is for repeating outfits on purpose. Minimal pieces, maximum wear. Quiet confidence, slight irony.
+      </p>
+
+      <div class="two">
+        <div class="panel">
+          <h3>Brand mood</h3>
+          <p>Editorial minimalism. Clean typography. A little “don’t care,” but everything is intentional.</p>
+        </div>
+        <div class="panel">
+          <h3>Quality signals</h3>
+          <p>Thick fabric, clean stitching, strong trims, and silhouettes that photograph well in natural light.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="section" style="border-bottom:none">
+      <h2>Waitlist</h2>
+      <p class="lead">Early access + restocks. No spam. Just drops.</p>
+
+      <form class="wait" onsubmit="event.preventDefault(); alert('You’re on the waitlist (demo). Plug in Mailchimp/Klaviyo later.');">
+        <input type="email" placeholder="your@email.com" required />
+        <button class="btn primary" type="submit">Join</button>
+      </form>
+      <div class="fine">Tip: when you launch for real, replace the alert with Shopify email capture or Mailchimp embed.</div>
+
+      <footer>
+        <div class="foot">
+          <div class="left">
+            <strong>I AM BASIC</strong>
+            <span style="font-family:var(--mono); font-weight:900; letter-spacing:3px; opacity:.7;">© <span id="y"></span></span>
+          </div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap">
+            <a href="#drop">drop</a>
+            <a href="#fit">fit</a>
+            <a href="#waitlist">waitlist</a>
+            <a href="mailto:hello@iambasic.com">contact</a>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("y").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+
